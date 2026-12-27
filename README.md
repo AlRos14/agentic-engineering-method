@@ -5,9 +5,9 @@ to approve every step? This working model gives agents room to implement
 and test changes. People decide what the product should do, which risks
 to accept and when to release.
 
-Try it on one change with your existing Git workflow. The
-[review guide](guides/review-prerequisites.md#at-review) shows how to
-distinguish a demonstrable defect from a question that still needs evidence.
+Give your agent the [instructions for each role](AGENTS.md) and a concrete
+goal. For example, “Coordinate this change so the CSV export includes
+every row matching the active filter.”
 
 **[Guía visual en español · decisiones, revisión y DAG interactivo](figures/authority-centred-delivery.html)**.
 Download the HTML file and open it in a browser. It works offline.
@@ -70,3 +70,18 @@ stay with the teams that produced them.
 
 Run the local checks with `python3 -B -m unittest discover -s tools -v`.
 They use Git, Python and temporary repositories.
+
+## Licences
+
+- [CC BY 4.0](LICENSE-CC-BY-4.0) covers the written method, agent
+  instructions, guides, decisions, experiment reports, research notes
+  and diagrams, including the text and diagrams in the interactive guide.
+- [MIT](LICENSE-MIT) covers the code, including Python tools and tests,
+  SQL queries, configuration examples, code snippets and the interactive
+  guide's HTML, CSS and JavaScript.
+
+When sharing or adapting the documentation, credit
+[Agentic Engineering by AlRos14 and contributors](https://github.com/AlRos14/agentic-engineering-method),
+link to [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) and indicate
+any changes. Keep the MIT copyright and permission notice with copies or
+substantial portions of the code. Third-party material retains its own terms.
