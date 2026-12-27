@@ -9,7 +9,7 @@ Give your agent the [instructions for each role](AGENTS.md) and a concrete
 goal. For example, “Coordinate this change so the CSV export includes
 every row matching the active filter.”
 
-**[Interactive visual guide](docs/index.html)** · English / Español
+**[Interactive visual guide](https://alros14.github.io/agentic-engineering-method/)** · [Guía en español](https://alros14.github.io/agentic-engineering-method/?lang=es)
 
 ## Start here
 
