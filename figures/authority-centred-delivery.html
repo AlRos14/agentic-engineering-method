@@ -1,0 +1,906 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Entrega centrada en la autoridad · Agentic Engineering</title>
+<style>
+/* Layout: single article column (max 980px) with numbered figures; diagrams are inline SVG scaled to the column; no external resources. */
+:root{
+  --bg:#f6f7f9; --paper:#ffffff; --ink:#17202b; --muted:#5a6576; --line:#d6dce4; --faint:#eef1f5;
+  --human:#b45309; --human-soft:#fcefdc;
+  --agent:#0f766e; --agent-soft:#dff3ef;
+  --det:#4f46a5; --det-soft:#eae9f8;
+  --ledger:#475569; --ledger-soft:#e9edf2;
+  --block:#9aa5b4; --warn:#b42318;
+  --f-display:"Avenir Next Condensed","Roboto Condensed","Arial Narrow",system-ui,sans-serif;
+  --f-body:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  --f-mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  color-scheme:light;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#10151c; --paper:#171f29; --ink:#e5e9ef; --muted:#9aa6b5; --line:#2b3644; --faint:#1d2632;
+  --human:#f2a24c; --human-soft:#35250f; --agent:#47c3b2; --agent-soft:#0e2b27;
+  --det:#aaa4f2; --det-soft:#221f3e; --ledger:#a6b3c3; --ledger-soft:#202a35; --block:#5d6878; --warn:#f2827b; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#10151c; --paper:#171f29; --ink:#e5e9ef; --muted:#9aa6b5; --line:#2b3644; --faint:#1d2632;
+  --human:#f2a24c; --human-soft:#35250f; --agent:#47c3b2; --agent-soft:#0e2b27;
+  --det:#aaa4f2; --det-soft:#221f3e; --ledger:#a6b3c3; --ledger-soft:#202a35; --block:#5d6878; --warn:#f2827b; color-scheme:dark}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 var(--f-body);
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:40px 72px}
+main{max-width:920px;margin:0 auto;display:grid;gap:56px}
+h1,h2,h3{font-family:var(--f-display);margin:0;line-height:1.12;text-wrap:balance}
+h1{font-size:clamp(30px,5.4vw,46px);font-weight:700;letter-spacing:-.01em}
+h2{font-size:clamp(22px,3.4vw,28px);font-weight:700}
+h3{font-size:17px;font-weight:600}
+p{margin:0;max-width:68ch}
+.lede{font-size:18px;color:var(--muted)}
+.kicker{font:600 12px/1 var(--f-mono);letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+header,section{display:grid;gap:16px}
+figure{margin:0;display:grid;gap:12px;background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:20px}
+figcaption{font-size:14px;color:var(--muted);max-width:none}
+figcaption b{color:var(--ink);font-family:var(--f-mono);font-size:12px;letter-spacing:.06em;margin-right:6px}
+.scroll{overflow-x:auto}
+svg{display:block;width:100%;height:auto}
+.svg-wide{min-width:680px}
+/* svg classes */
+.t{fill:var(--ink);font:500 13px var(--f-body)}
+.ts{fill:var(--muted);font:12px var(--f-body)}
+.tm{fill:var(--muted);font:500 11px var(--f-mono);letter-spacing:.04em}
+.th{fill:var(--human);font:600 12px var(--f-body)}
+.tw{fill:var(--paper);font:600 12px var(--f-body)}
+.box{fill:var(--paper);stroke:var(--line);stroke-width:1.5}
+.box-h{fill:var(--human-soft);stroke:var(--human);stroke-width:1.5}
+.box-a{fill:var(--agent-soft);stroke:var(--agent);stroke-width:1.5}
+.box-d{fill:var(--det-soft);stroke:var(--det);stroke-width:1.5}
+.box-l{fill:var(--ledger-soft);stroke:var(--ledger);stroke-width:1.5}
+.edge{fill:none;stroke:var(--muted);stroke-width:1.5}
+.edge-h{fill:none;stroke:var(--human);stroke-width:1.5;stroke-dasharray:5 4}
+.edge-a{fill:none;stroke:var(--agent);stroke-width:1.5}
+.diamond{fill:var(--human);stroke:var(--paper);stroke-width:2}
+.arrowhead{fill:var(--muted)}
+.ah-h{fill:var(--human)}
+.ah-a{fill:var(--agent)}
+.band{fill:var(--human-soft)}
+.lane{fill:var(--faint)}
+.bar-a{fill:var(--agent)}
+.bar-r{fill:var(--det)}
+.bar-i{fill:var(--ledger)}
+.bar-h{fill:var(--human)}
+.grid{stroke:var(--line);stroke-width:1}
+/* legend */
+.legend{display:flex;flex-wrap:wrap;gap:8px}
+.chip{display:inline-flex;align-items:center;gap:6px;font:600 12px/1 var(--f-mono);padding:6px 9px;border-radius:4px;border:1px solid currentColor}
+.c-h{color:var(--human);background:var(--human-soft)}.c-a{color:var(--agent);background:var(--agent-soft)}
+.c-d{color:var(--det);background:var(--det-soft)}.c-l{color:var(--ledger);background:var(--ledger-soft)}
+.c-b{color:var(--muted);background:var(--faint)}
+.dot{width:9px;height:9px;border-radius:50%;background:currentColor}
+/* principles */
+.principles{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px}
+.pr{border-top:3px solid var(--ink);padding-top:10px;display:grid;gap:6px;min-width:0;align-content:start}
+.pr.h{border-color:var(--human)}.pr.a{border-color:var(--agent)}.pr.d{border-color:var(--det)}
+.pr p{font-size:14px;color:var(--muted)}
+.principles.four{grid-template-columns:repeat(4,minmax(0,1fr))}
+.principles.two{grid-template-columns:repeat(2,minmax(0,1fr));row-gap:22px}
+@media (max-width:860px){.principles.four{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:560px){.principles.four,.principles.two{grid-template-columns:1fr}}
+.git-list{margin:0;padding-left:18px;display:grid;gap:5px;font-size:14px;color:var(--muted)}
+.big{font:700 34px/1 var(--f-display);font-variant-numeric:tabular-nums}
+/* DAG stepper */
+.stepper{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.stepper button{font:600 13px/1 var(--f-body);padding:9px 12px;border-radius:6px;border:1px solid var(--line);background:var(--paper);color:var(--ink);cursor:pointer}
+.stepper button[aria-pressed="true"]{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
+.stepper button:focus-visible{outline:2px solid var(--agent);outline-offset:2px}
+.stepcap{display:grid;gap:6px;border-left:3px solid var(--agent);padding:4px 0 4px 12px}
+.stepcap h3{font-size:16px}
+.stepcap p{font-size:14px;color:var(--muted)}
+.node rect{stroke-width:1.8;transition:fill .25s,stroke .25s}
+.node .nid{font:700 13px var(--f-mono)}
+.node .nlabel{font:12px var(--f-body)}
+.node .nrisk{font:600 10px var(--f-mono)}
+.st-blocked rect{fill:var(--faint);stroke:var(--block);stroke-dasharray:4 3}
+.st-blocked .nid,.st-blocked .nlabel,.st-blocked .nrisk{fill:var(--muted)}
+.st-waiting rect{fill:var(--human-soft);stroke:var(--human)}
+.st-waiting .nid,.st-waiting .nrisk{fill:var(--human)}.st-waiting .nlabel{fill:var(--ink)}
+.st-ready rect{fill:var(--paper);stroke:var(--agent)}
+.st-ready .nid,.st-ready .nrisk{fill:var(--agent)}.st-ready .nlabel{fill:var(--ink)}
+.st-running rect{fill:var(--agent-soft);stroke:var(--agent)}
+.st-running .nid,.st-running .nrisk{fill:var(--agent)}.st-running .nlabel{fill:var(--ink)}
+.st-done rect{fill:var(--agent);stroke:var(--agent)}
+.st-done .nid,.st-done .nlabel,.st-done .nrisk{fill:var(--paper)}
+@media (prefers-reduced-motion:no-preference){.st-running rect{animation:pulse 1.6s ease-in-out infinite}}
+@keyframes pulse{50%{stroke-width:3.2}}
+.inbox{display:grid;gap:8px}
+.inbox-h{display:flex;justify-content:space-between;gap:8px;align-items:baseline;flex-wrap:wrap}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:8px}
+.card{border:1px solid var(--human);background:var(--human-soft);border-radius:6px;padding:10px;display:grid;gap:4px;font-size:13px}
+.card b{font-family:var(--f-mono);font-size:12px;color:var(--human)}
+.card.done{border-color:var(--line);background:var(--paper);color:var(--muted)}
+.card.done b{color:var(--muted)}
+.empty{font-size:13px;color:var(--muted)}
+/* tables */
+.tablewrap{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14px;min-width:620px}
+th,td{text-align:left;padding:10px;border-bottom:1px solid var(--line);vertical-align:top}
+thead th{font:600 11px/1.3 var(--f-mono);text-transform:uppercase;letter-spacing:.07em;color:var(--muted);border-bottom:2px solid var(--ink)}
+tbody th{font-weight:600;width:20%}
+td.new{color:var(--ink)}
+td.old{color:var(--muted)}
+/* profiles */
+.profiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:12px}
+.prof{border:1px solid var(--line);border-radius:8px;padding:14px;display:grid;gap:10px;align-content:start;background:var(--paper);min-width:0}
+.prof .stack{display:grid;gap:6px}
+.layer{border:1px solid var(--line);border-radius:5px;padding:7px 9px;font-size:13px;display:grid;gap:2px}
+.layer small{color:var(--muted);font-size:12px}
+.layer.h{border-color:var(--human);background:var(--human-soft)}
+.layer.a{border-color:var(--agent);background:var(--agent-soft)}
+.layer.l{border-color:var(--ledger);background:var(--ledger-soft)}
+.layer.d{border-color:var(--det);background:var(--det-soft)}
+.down{justify-self:center;color:var(--muted);font:12px var(--f-mono)}
+.prof ul{margin:0;padding-left:18px;font-size:13px;color:var(--muted);display:grid;gap:4px}
+footer{font-size:13px;color:var(--muted);border-top:1px solid var(--line);padding-top:16px;display:grid;gap:6px}
+@media print{body{background:#fff;padding:0}figure{break-inside:avoid;border-color:#ccc}.stepper{display:none}}
+.chip.solid{background:var(--agent);color:var(--paper)}
+.live-graph{max-height:510px}
+/* Offline decision guide */
+[hidden]{display:none!important}
+:root{--accent:#125951}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--accent:#72dacc}}
+:root[data-theme="dark"]{--accent:#72dacc}
+body{padding-block:26px 52px}
+main{max-width:980px;gap:46px;grid-template-columns:minmax(0,1fr)}
+section,figure,header,.scroll,.tablewrap,.routes,.outcomes,.route{min-width:0}
+section,figure{grid-template-columns:minmax(0,1fr)}
+section,h2{scroll-margin-top:24px}
+header{gap:14px}
+.lede{max-width:83ch;line-height:1.55}
+section>p{max-width:85ch}
+.mast,.brand,.section-title,nav,.route-label,.outcome,.pilot-head{display:flex;align-items:center;gap:12px}
+.mast,.section-title,.pilot-head{justify-content:space-between;flex-wrap:wrap}
+.mast{padding-bottom:18px;border-bottom:1px solid var(--line);margin-bottom:14px}
+.brand{font-size:17px;font-weight:720;letter-spacing:-.4px}
+.brand svg{width:35px}
+.edition,.route-label,.pilot-head,.metric strong{font:600 12px/1.35 var(--f-mono)}
+.edition{color:var(--muted)}
+.edition span{color:var(--agent)}
+nav{gap:6px 21px;flex-wrap:wrap;font-size:14px;font-weight:600;margin-top:3px}
+a{color:var(--accent);text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:1px}
+nav a{text-decoration:none;border-bottom:1px solid transparent}
+nav a:hover{border-color:currentColor}
+:focus-visible{outline:3px solid var(--agent);outline-offset:3px}
+.section-title .kicker{font-size:11px;letter-spacing:.07em}
+.routes{display:grid;grid-template-columns:32% 1fr;border:1px solid var(--line);background:var(--paper);border-radius:12px;overflow:hidden}
+.choices{display:grid;grid-template-rows:repeat(4,1fr);background:var(--faint);border-right:1px solid var(--line)}
+.choices button{display:flex;align-items:center;text-align:left;gap:11px;border:0;border-bottom:1px solid var(--line);padding:16px;background:transparent;color:var(--ink);font:600 15px/1.38 var(--f-body);cursor:pointer}
+.choices button:last-child{border-bottom:0}
+.choices button span{font:500 12px var(--f-mono);color:var(--muted)}
+.choices button:hover,.choices button[aria-pressed=true]{background:var(--paper)}
+.choices button[aria-pressed=true]{color:var(--accent);box-shadow:inset 4px 0 var(--agent)}
+.choices button[aria-pressed=true]::after{content:"→";margin-left:auto;font-size:19px}
+.choices button:focus-visible{outline-offset:-4px}
+.route{--hue:var(--agent);--tint:var(--agent-soft);padding:24px 28px;display:grid;gap:11px;align-content:start;font-size:15px;line-height:1.5}
+.proof{--hue:var(--det);--tint:var(--det-soft)}
+.owner{--hue:var(--human);--tint:var(--human-soft)}
+.route h3{font-size:clamp(20px,3vw,24px)}
+.route p:last-of-type{color:var(--muted)}
+.route-label{gap:9px;color:var(--hue);text-transform:uppercase;letter-spacing:.065em;font-size:11px}
+.route-label::before{content:"";width:9px;height:9px;flex:none;border-radius:50%;background:currentColor}
+.owner .route-label::before{border-radius:0;transform:rotate(45deg)}
+.outcome{margin-top:3px;font-size:14px;line-height:1.4;font-weight:650;color:var(--hue);background:var(--tint);padding:10px 12px;border-radius:5px}
+.footnote{font-size:14px;line-height:1.55;color:var(--muted);max-width:92ch}
+details{border-block-start:1px solid var(--line);padding-top:12px}
+summary{font-size:15px;font-weight:650;cursor:pointer}
+details p{font-size:14px;color:var(--muted);margin:8px 0 0;max-width:90ch}
+.stepper button[aria-pressed="true"]{background:var(--agent);border-color:var(--agent);color:var(--paper);box-shadow:none}
+.stepper button:hover:not([aria-pressed=true]){background:var(--faint)}
+.node .nstate{font:600 10px var(--f-body);fill:var(--muted)}
+.st-done .nstate{fill:var(--paper)}
+.st-waiting .nstate{fill:var(--human)}
+.st-running .nstate,.st-ready .nstate{fill:var(--agent)}
+.st-proof rect{fill:var(--det-soft);stroke:var(--det)}
+.st-proof .nlabel{fill:var(--ink)}
+.st-proof .nid,.st-proof .nrisk,.st-proof .nstate{fill:var(--det)}
+.card{align-content:start}
+.cards{grid-template-columns:repeat(auto-fit,minmax(210px,1fr))}
+.card.done{border-style:dashed}
+.pilot{border:1px solid var(--line);background:var(--paper);border-radius:10px;padding:22px;display:grid;gap:18px;grid-template-columns:minmax(0,1fr)}
+.pilot-head{color:var(--muted);line-height:1.45}
+.pilot-head strong{color:var(--ink)}
+.metrics{display:grid;grid-template-columns:1fr 1fr;gap:28px}
+.metric{display:grid;align-content:start;gap:9px;font-size:14px}
+.metric strong{color:var(--ink);font-size:14px}
+.meter{height:9px;background:var(--faint);border-radius:8px;overflow:hidden}
+.meter span{display:block;background:var(--agent);height:100%}
+.metric:nth-child(2) .meter span{background:var(--det)}
+.result{padding:14px 0 0;border-top:1px solid var(--line);display:flex;flex-wrap:wrap;gap:9px 22px;align-items:center;font-size:14px}
+.result b{color:var(--agent)}
+.result b:last-of-type{color:var(--warn)}
+@media(max-width:820px){
+  .routes{grid-template-columns:36% 1fr}
+  .route{padding:18px}
+  .choices button{padding:13px;font-size:14px}
+}
+@media(max-width:680px){
+  body{padding-block:18px 34px}
+  main{gap:32px}
+  .mast{padding-bottom:12px;gap:6px;margin-bottom:4px}
+  .edition{font-size:11px}
+  .lede{font-size:16px}
+  nav{font-size:13px;gap:7px 15px}
+  .routes,.metrics{grid-template-columns:minmax(0,1fr)}
+  .metrics{gap:16px}
+  .choices{grid-template-columns:1fr 1fr;grid-template-rows:auto auto;border:0}
+  .choices button,.choices button:last-child{padding:10px 12px;gap:6px;font-size:13px;border-bottom:1px solid var(--line)}
+  .choices button:nth-child(odd){border-right:1px solid var(--line)}
+  .choices button span,.choices button[aria-pressed=true]::after{display:none}
+  .choices button[aria-pressed=true]{box-shadow:inset 0 -3px var(--agent)}
+  .route{padding:16px;font-size:14px}
+  figure,.pilot{padding:14px}
+  .stepper{display:grid;grid-template-columns:1fr 1fr}
+  .stepper button{line-height:1.25;padding:9px 4px}
+  .profiles,.principles,.cards{grid-template-columns:1fr}
+  .scroll,.tablewrap{overscroll-behavior-x:contain}
+}
+@media print{
+  nav,.choices{display:none}
+  .routes{display:block;overflow:visible}
+  .outcomes .route[hidden]{display:grid!important}
+  .route{break-inside:avoid}
+  .svg-wide{min-width:0}
+  figure{padding:8px}
+  .tablewrap,.scroll{overflow:visible}
+  table{min-width:0;font-size:11px}
+}
+</style>
+</head>
+<body>
+<main>
+
+<header id="inicio">
+  <div class="mast">
+    <div class="brand">
+      <svg width="35" height="28" viewBox="0 0 35 28" aria-hidden="true">
+        <path d="M5 6H14L29 21M5 22H14L29 7" fill="none" stroke="currentColor" stroke-width="2"/>
+        <circle cx="5" cy="6" r="4" fill="var(--agent)"/><circle cx="5" cy="22" r="4" fill="var(--agent)"/>
+        <rect x="25" y="3" width="8" height="8" transform="rotate(45 29 7)" fill="var(--human)"/>
+        <circle cx="29" cy="21" r="4" fill="var(--det)"/>
+      </svg>
+      Agentic Engineering
+    </div>
+    <div class="edition">Guía visual <span>·</span> Casos anónimos</div>
+  </div>
+  <h1>Entrega centrada en la autoridad</h1>
+  <p class="lede">Como Product Owner, defines qué debe conseguir el producto y qué riesgos aceptas. El orquestador reparte el trabajo, coordina las correcciones y reúne las pruebas dentro de los límites acordados.</p>
+  <nav aria-label="Contenido">
+    <a href="#decisiones">Quién decide</a>
+    <a href="#s-mapa">Diseño</a>
+    <a href="#s-flujo">DAG interactivo</a>
+    <a href="#s-bucle">Revisión</a>
+    <a href="#casos">Casos reales</a>
+    <a href="#s-git">Git</a>
+    <a href="#s-perfiles">Herramientas</a>
+  </nav>
+</header>
+
+<section id="decisiones" aria-labelledby="s-decisiones">
+  <div class="section-title">
+    <h2 id="s-decisiones">¿Cuándo te toca decidir?</h2>
+    <span class="kicker">Ejemplo interactivo</span>
+  </div>
+  <div class="routes">
+    <div class="choices" role="group" aria-label="Elige una situación">
+      <button type="button" aria-pressed="true" aria-controls="defecto"><span>01</span>Un P1 en el código</button>
+      <button type="button" aria-pressed="false" aria-controls="prueba"><span>02</span>Falta una prueba real</button>
+      <button type="button" aria-pressed="false" aria-controls="permiso"><span>03</span>Hace falta otro permiso</button>
+      <button type="button" aria-pressed="false" aria-controls="riesgo"><span>04</span>Cambia el riesgo</button>
+    </div>
+    <div class="outcomes" aria-live="polite" aria-atomic="true">
+      <article id="defecto" class="route team">
+        <div class="route-label">Equipo de ingeniería</div>
+        <h3>El equipo corrige el defecto</h3>
+        <p>El revisor muestra qué petición inválida acepta la API, qué debía ocurrir y cómo repetirlo en esa versión. También comprueba una petición válida. El equipo corrige el fallo.</p>
+        <p><b>Para cerrar</b> · Otra sesión repite el caso y el control válido tras la corrección. La CI pasa.</p>
+        <div class="outcome">Tu bandeja queda vacía</div>
+      </article>
+      <article id="prueba" class="route proof" hidden>
+        <div class="route-label">Orquestador y revisor</div>
+        <h3>El hallazgo sigue abierto</h3>
+        <p>Falta observar cómo responde el proveedor a una operación duplicada. El equipo busca una grabación válida y sigue con las pruebas independientes del cliente.</p>
+        <p><b>Para reanudar</b> · Llega la respuesta vinculada a la petición y un revisor la contrasta. Si otro informe repite la espera, se conserva la misma condición.</p>
+        <div class="outcome">Sin decisión pendiente · La aceptación espera la prueba</div>
+      </article>
+      <article id="permiso" class="route owner" hidden>
+        <div class="route-label">Responsable de acceso</div>
+        <h3>Seguridad decide sobre el permiso</h3>
+        <p>El alcance permite consultar el laboratorio, pero la prueba exige una escritura. El equipo recomienda autorizar una operación con datos sintéticos, coste y plazo limitados.</p>
+        <p><b>Si se rechaza</b> · La operación queda parada. El resto del trabajo independiente sigue. Una autorización anterior de lectura conserva sus límites.</p>
+        <div class="outcome">Una solicitud para quien controla el acceso</div>
+      </article>
+      <article id="riesgo" class="route owner" hidden>
+        <div class="route-label">Product Owner y responsable del riesgo</div>
+        <h3>¿Avanzar con la prueba pendiente?</h3>
+        <p>El equipo propone integrar el código y bloquear la publicación hasta reunir la evidencia. Se gana tiempo en el desarrollo dependiente y se acepta el riesgo de rehacerlo.</p>
+        <p><b>Si se acepta</b> · Se registra la excepción y se comprueba que el control impide publicar. Si se rechaza, la integración sigue esperando.</p>
+        <div class="outcome">Una decisión de riesgo · El permiso de ejecución sigue aparte</div>
+      </article>
+    </div>
+  </div>
+  <details>
+    <summary>¿Y si el revisor solo sospecha que hay un fallo?</summary>
+    <p>En el piloto de D005, el revisor aporta un caso que otro pueda repetir. Si solo tiene una conjetura, se termina la comprobación sin encargar un arreglo ni abrir otra ronda. Para una contradicción en un contrato basta una comparación que cualquiera pueda repetir.</p>
+    <p>Si el fallo ocurrió una vez, se guardan las condiciones y la traza para reconocerlo si reaparece. Si falta una prueba obligatoria, sigue pendiente. Una repetición sin fallos por sí sola no desmiente la incidencia.</p>
+  </details>
+  <p class="footnote">La gravedad de un hallazgo marca su prioridad. El orquestador solo vuelve a consultar una decisión si cambian los hechos, el riesgo o los permisos que la sustentaban.</p>
+</section>
+
+<section aria-labelledby="s-principios">
+  <h2 id="s-principios">Qué se acuerda antes de empezar</h2>
+  <div class="principles">
+    <div class="pr h"><span class="big">4</span><h3>Decisiones de autoridad</h3><p>Alcance crítico, merge, escritura externa y publicación. El proyecto asigna cada decisión a su responsable. Una persona puede tener varios papeles.</p></div>
+    <div class="pr a"><span class="big">3</span><h3>Clases de riesgo</h3><p>R0 es un cambio trivial, R1 uno normal y R2 uno crítico. El riesgo determina qué especificación, pruebas y revisiones necesita cada paquete.</p></div>
+    <div class="pr d"><span class="big">1</span><h3>Recurso escaso</h3><p>La atención humana. La propia PR puede reunir las decisiones relacionadas, sus riesgos y las pruebas. Cada aprobación conserva sus límites.</p></div>
+  </div>
+  <details>
+    <summary>Qué se puede delegar en un laboratorio de desarrollo</summary>
+    <p>La decisión D008 permite que los responsables autoricen de forma explícita un conjunto limitado de operaciones con datos sintéticos. Se fijan identidad, entorno, recursos, acciones, caducidad, conservación y límites compartidos de coste e intentos. El operador los comprueba antes de cada uso, incluso tras un reinicio.</p>
+    <p>Si falta algún control, la operación se detiene. Por defecto hay un solo intento. Ante un resultado incierto se comprueba lo ocurrido con lecturas autorizadas. Cambiar permisos, borrar datos y operar en producción requieren autorizaciones propias.</p>
+  </details>
+</section>
+
+<section aria-labelledby="s-mapa">
+  <h2 id="s-mapa">De la idea a producción</h2>
+  <p>La persona dirige el diseño con ayuda de los agentes. Antes de asignar trabajo, el orquestador comprueba que las pruebas, las herramientas y los permisos previstos están disponibles. Para cada resultado indica qué lo demuestra, quién aporta la prueba, qué paso depende de ella y cuándo puede reanudarse.</p>
+  <div class="legend" aria-label="Leyenda de colores">
+    <span class="chip c-h"><span class="dot"></span>Decisión humana</span>
+    <span class="chip c-a"><span class="dot"></span>Trabajo del equipo</span>
+    <span class="chip c-d"><span class="dot"></span>Pruebas y controles</span>
+    <span class="chip c-l"><span class="dot"></span>Registro</span>
+  </div>
+  <figure>
+    <div class="scroll"><svg class="svg-wide" viewBox="0 0 1000 395" role="img" aria-labelledby="f1t">
+      <title id="f1t">Dos tramos. Dar forma: visión y diseño, especificación y reglas del proyecto, dirigidos por la persona con ayuda de agentes. Entregar: plan como DAG, entrega en paralelo, operación externa y release, con cuatro fronteras de autoridad.</title>
+      <defs>
+        <marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="arrowhead" d="M0,0L10,5L0,10z"/></marker>
+        <marker id="ahh" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah-h" d="M0,0L10,5L0,10z"/></marker>
+      </defs>
+      <path class="edge-h" d="M980,252 H992 V26 H8 V110 H16" marker-end="url(#ahh)"/>
+      <text class="th" x="500" y="18" text-anchor="middle">Evidencia de producción → nueva intención</text>
+      <text class="th" x="20" y="50">DAR FORMA · la persona define el resultado con ayuda de los agentes</text>
+      <g>
+        <rect class="box-h" x="20" y="60" width="300" height="100" rx="8"/>
+        <text class="tm" x="34" y="82">01</text><text class="t" x="34" y="104">Visión y diseño</text>
+        <text class="ts" x="34" y="126">Problema, alcance, arquitectura</text><text class="ts" x="34" y="146">→ decisiones registradas</text>
+        <rect class="box-h" x="350" y="60" width="300" height="100" rx="8"/>
+        <text class="tm" x="364" y="82">02</text><text class="t" x="364" y="104">Especificación</text>
+        <text class="ts" x="364" y="126">Requisitos con criterios de aceptación</text><text class="ts" x="364" y="146">→ aprobada · obligatoria en R2</text>
+        <rect class="box-h" x="680" y="60" width="300" height="100" rx="8"/>
+        <text class="tm" x="694" y="82">03</text><text class="t" x="694" y="104">Reglas del proyecto</text>
+        <text class="ts" x="694" y="126">AGENTS.md con un bloque MUST de ingeniería</text><text class="ts" x="694" y="146">→ reglas que el revisor comprueba</text>
+        <path class="edge" d="M320,110 H346" marker-end="url(#ah)"/><path class="edge" d="M650,110 H676" marker-end="url(#ah)"/>
+      </g>
+      <path class="edge" d="M830,160 V182 H131 V202" marker-end="url(#ah)"/>
+      <text class="tm" x="520" y="196" text-anchor="middle">ENTREGAR</text>
+      <g>
+        <rect class="box-a" x="20" y="206" width="222" height="92" rx="8"/>
+        <text class="tm" x="34" y="228">04</text><text class="t" x="34" y="250">Plan como DAG</text><text class="ts" x="34" y="270">Paquetes con alcance y riesgo</text><text class="ts" x="34" y="288">Pruebas y dependencias</text>
+        <rect class="box-a" x="266" y="206" width="222" height="92" rx="8"/>
+        <text class="tm" x="280" y="228">05</text><text class="t" x="280" y="250">Entrega en paralelo</text><text class="ts" x="280" y="270">Implementar, integrar</text><text class="ts" x="280" y="288">y revisar rangos</text>
+        <rect class="box-a" x="512" y="206" width="222" height="92" rx="8"/>
+        <text class="tm" x="526" y="228">06</text><text class="t" x="526" y="250">Operación externa</text><text class="ts" x="526" y="270">Solo si es necesaria</text><text class="ts" x="526" y="288">y está autorizada</text>
+        <rect class="box-d" x="758" y="206" width="222" height="92" rx="8"/>
+        <text class="tm" x="772" y="228">07</text><text class="t" x="772" y="250">Release y producción</text><text class="ts" x="772" y="270">Gates con evidencia</text>
+        <path class="edge" d="M242,252 H262" marker-end="url(#ah)"/><path class="edge" d="M488,252 H508" marker-end="url(#ah)"/><path class="edge" d="M734,252 H754" marker-end="url(#ah)"/>
+      </g>
+      <g>
+        <path class="edge-h" d="M254,252 V318"/><rect class="diamond" x="246" y="318" width="16" height="16" transform="rotate(45 254 326)"/>
+        <text class="th" x="254" y="360" text-anchor="middle">1 · Aprobar alcance</text><text class="ts" x="254" y="377" text-anchor="middle">solo R2</text>
+        <path class="edge-h" d="M440,298 V318"/><rect class="diamond" x="432" y="318" width="16" height="16" transform="rotate(45 440 326)"/>
+        <text class="th" x="440" y="360" text-anchor="middle">2 · Merge</text><text class="ts" x="440" y="377" text-anchor="middle">cada paquete</text>
+        <path class="edge-h" d="M623,298 V318"/><rect class="diamond" x="615" y="318" width="16" height="16" transform="rotate(45 623 326)"/>
+        <text class="th" x="623" y="360" text-anchor="middle">3 · Escritura externa</text><text class="ts" x="623" y="377" text-anchor="middle">autorización previa</text>
+        <path class="edge-h" d="M869,298 V318"/><rect class="diamond" x="861" y="318" width="16" height="16" transform="rotate(45 869 326)"/>
+        <text class="th" x="869" y="360" text-anchor="middle">4 · GO de release</text><text class="ts" x="869" y="377" text-anchor="middle">con evidencia</text>
+      </g>
+    </svg></div>
+    <figcaption><b>FIG. 1</b> La especificación es obligatoria en R2 y recomendable en los demás casos. Cada rombo indica quién debe decidir cuando se alcanza ese punto. Si una prueba externa condiciona el merge, se obtiene el permiso y se verifica el resultado antes de integrar.</figcaption>
+  </figure>
+  <div class="principles two" style="margin-top:4px">
+    <div class="pr h"><h3>Reglas en <code>AGENTS.md</code></h3><p>El equipo aplica las reglas del proyecto. El revisor las comprueba en el cambio y sus efectos. Si ya hay una prueba que demuestra el requisito, basta con enlazarla desde el criterio de aceptación.</p></div>
+    <div class="pr d"><h3>Bloque MUST mínimo</h3><ul class="git-list"><li>Reutilizar antes de crear: nada de código duplicado.</li><li>Módulos pequeños de responsabilidad única; nada de monolitos.</li><li>Interfaces explícitas y dependencias hacia dentro.</li><li>Cada cambio llega con sus pruebas.</li><li>Ni código muerto ni abstracciones especulativas.</li></ul></div>
+  </div>
+</section>
+
+<section aria-labelledby="s-dag">
+  <h2 id="s-dag">Cómo nace el DAG</h2>
+  <p>Las decisiones registradas, la especificación aprobada (opcional salvo en R2) y las reglas del <code>AGENTS.md</code> dan contexto al plan. Cada paquete declara alcance, repositorios, dependencias, clase de riesgo y criterio de aceptación. Las dependencias forman un grafo sin ciclos; un paquete es elegible cuando sus dependencias están integradas y, si es R2, el alcance está aprobado.</p>
+  <figure>
+    <div class="scroll"><svg class="svg-wide" viewBox="0 0 1000 330" role="img" aria-labelledby="f2t">
+      <title id="f2t">De la intención a un grafo de ocho paquetes numerados del uno al ocho con dependencias y clases de riesgo.</title>
+      <defs><marker id="ah2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="arrowhead" d="M0,0L10,5L0,10z"/></marker></defs>
+      <rect class="box-h" x="20" y="30" width="220" height="64" rx="8"/>
+      <text class="tm" x="34" y="52">PERSONA + AGENTES</text><text class="t" x="34" y="74">Visión y decisiones</text>
+      <path class="edge" d="M130,94 V122" marker-end="url(#ah2)"/>
+      <rect class="box-h" x="20" y="126" width="220" height="64" rx="8"/>
+      <text class="tm" x="34" y="148">PERSONA + AGENTES</text><text class="t" x="34" y="170">Especificación y AGENTS.md</text>
+      <path class="edge" d="M130,190 V218" marker-end="url(#ah2)"/>
+      <rect class="box-a" x="20" y="222" width="220" height="80" rx="8"/>
+      <text class="tm" x="34" y="244">AGENTES</text><text class="t" x="34" y="266">Paquetes: alcance, repos,</text><text class="t" x="34" y="284">dependencias, riesgo</text>
+      <path class="edge" d="M240,262 H290" marker-end="url(#ah2)"/>
+      <rect class="box-d" x="248" y="294" width="120" height="26" rx="5"/>
+      <text class="tm" x="308" y="311" text-anchor="middle">VALIDA ACÍCLICO</text>
+      <g id="dag-static"></g>
+    </svg></div>
+    <figcaption><b>FIG. 2</b> El grafo muestra qué trabajos pueden avanzar en paralelo. En este ejemplo, #2 cubre documentación (R0), #3 y #6 cubren identidad y pagos (R2) y #8 prepara la publicación. Validar que no hay ciclos es determinista. Leyenda: R = clase de riesgo (creciente); P = severidad del hallazgo (P0 más grave).</figcaption>
+  </figure>
+</section>
+
+<section aria-labelledby="s-flujo">
+  <h2 id="s-flujo">El DAG paso a paso</h2>
+  <p>Recorre el ejemplo. El paso 4 muestra una espera que gestiona el equipo. En el 5 aparece un permiso concreto que solo Seguridad puede conceder. Las decisiones se pueden revisar juntas y cada una conserva su propio alcance.</p>
+  <figure>
+    <div class="stepper" role="group" aria-label="Pasos del ejemplo">
+      <button type="button" data-s="0" aria-pressed="true">1 · Alcance</button>
+      <button type="button" data-s="1" aria-pressed="false">2 · Merge</button>
+      <button type="button" data-s="2" aria-pressed="false">3 · Paralelo</button>
+      <button type="button" data-s="3" aria-pressed="false">4 · Espera</button>
+      <button type="button" data-s="4" aria-pressed="false">5 · Permiso</button>
+      <button type="button" data-s="5" aria-pressed="false">6 · Revisión</button>
+      <button type="button" data-s="6" aria-pressed="false">7 · Prueba</button>
+      <button type="button" data-s="7" aria-pressed="false">8 · Release</button>
+    </div>
+    <div class="stepcap" aria-live="polite"><h3 id="cap-t"></h3><p id="cap-d"></p></div>
+    <div class="scroll"><svg class="live-graph" viewBox="300 0 700 300" role="img" aria-labelledby="f3t">
+      <title id="f3t">Estado del grafo de paquetes en el paso seleccionado.</title>
+      <defs><marker id="ah3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="arrowhead" d="M0,0L10,5L0,10z"/></marker></defs>
+      <g id="dag-live"></g>
+    </svg></div>
+    <div class="legend" aria-label="Estados de un paquete">
+      <span class="chip c-b"><span class="dot"></span>Bloqueado por dependencias</span>
+      <span class="chip c-h"><span class="dot"></span>Decisión pendiente</span>
+      <span class="chip c-a"><span class="dot"></span>En curso</span>
+      <span class="chip c-d"><span class="dot"></span>Falta evidencia</span>
+      <span class="chip solid"><span class="dot"></span>Integrado</span>
+    </div>
+    <div class="inbox">
+      <div class="inbox-h"><h3>Bandeja de decisiones</h3><span class="kicker" id="inbox-n" aria-live="polite"></span></div>
+      <div class="cards" id="inbox"></div>
+    </div>
+    <div class="inbox" hidden>
+      <h3>Decisiones ya registradas</h3>
+      <div class="cards" id="recorded"></div>
+    </div>
+    <figcaption><b>FIG. 3</b> Simulación de ocho momentos del mismo plan. Los botones muestran estados del ejemplo. Las decisiones de cada paso pertenecen a los responsables indicados. Ningún botón aprueba ni ejecuta operaciones reales.</figcaption>
+  </figure>
+</section>
+
+<section aria-labelledby="s-paralelo">
+  <h2 id="s-paralelo">Trabajo en paralelo</h2>
+  <p>Varios agentes trabajan a la vez en paquetes independientes, cada uno en su propio workspace aislado. La revisión la hace otra sesión, sin el contexto del implementador. El orquestador integra cada cambio por turnos en la rama del paquete. En este tramo, las personas agrupan las decisiones en dos ventanas cortas.</p>
+  <figure>
+    <div class="scroll"><svg class="svg-wide" viewBox="0 0 1000 330" role="img" aria-labelledby="f4t">
+      <title id="f4t">Diagrama de carriles en el tiempo con tres agentes, un revisor, integración en serie en la rama del paquete y dos ventanas de decisión.</title>
+      <rect class="band" x="372" y="20" width="56" height="276"/>
+      <rect class="band" x="752" y="20" width="56" height="276"/>
+      <text class="th" x="400" y="16" text-anchor="middle">ventana 1</text>
+      <text class="th" x="780" y="16" text-anchor="middle">ventana 2</text>
+      <g>
+        <rect class="lane" x="130" y="30" width="850" height="38" rx="4"/><text class="t" x="20" y="54">Humano</text>
+        <rect class="lane" x="130" y="76" width="850" height="38" rx="4"/><text class="t" x="20" y="100">Agente A</text>
+        <rect class="lane" x="130" y="122" width="850" height="38" rx="4"/><text class="t" x="20" y="146">Agente B</text>
+        <rect class="lane" x="130" y="168" width="850" height="38" rx="4"/><text class="t" x="20" y="192">Agente C</text>
+        <rect class="lane" x="130" y="214" width="850" height="38" rx="4"/><text class="t" x="20" y="238">Revisor</text>
+        <rect class="lane" x="130" y="260" width="850" height="38" rx="4"/><text class="t" x="20" y="284">Integración</text>
+      </g>
+      <g>
+        <rect class="bar-h" x="380" y="38" width="40" height="22" rx="3"/><rect class="bar-h" x="760" y="38" width="40" height="22" rx="3"/>
+        <text class="ts" x="140" y="54">sin intervenir: el trabajo avanza solo</text>
+        <rect class="bar-a" x="140" y="84" width="200" height="22" rx="3"/><text class="tw" x="150" y="99">#1</text>
+        <rect class="bar-a" x="440" y="84" width="300" height="22" rx="3"/><text class="tw" x="450" y="99">#3 · R2</text>
+        <rect class="bar-a" x="820" y="84" width="150" height="22" rx="3"/><text class="tw" x="830" y="99">#3 sigue</text>
+        <rect class="bar-a" x="140" y="130" width="160" height="22" rx="3"/><text class="tw" x="150" y="145">#2</text>
+        <rect class="bar-a" x="440" y="130" width="220" height="22" rx="3"/><text class="tw" x="450" y="145">#4</text>
+        <rect class="bar-a" x="820" y="130" width="140" height="22" rx="3"/><text class="tw" x="830" y="145">#7</text>
+        <rect class="bar-a" x="440" y="176" width="200" height="22" rx="3"/><text class="tw" x="450" y="191">#5</text>
+        <rect class="bar-r" x="300" y="222" width="60" height="22" rx="3"/><text class="tw" x="308" y="237">#1·#2</text>
+        <rect class="bar-r" x="660" y="222" width="80" height="22" rx="3"/><text class="tw" x="668" y="237">#4·#5</text>
+        <rect class="bar-i" x="430" y="268" width="26" height="22" rx="3"/><rect class="bar-i" x="460" y="268" width="26" height="22" rx="3"/>
+        <rect class="bar-i" x="810" y="268" width="26" height="22" rx="3"/><rect class="bar-i" x="840" y="268" width="26" height="22" rx="3"/>
+        <text class="ts" x="500" y="284">integración en serie</text>
+      </g>
+      <line class="grid" x1="130" y1="306" x2="980" y2="306"/>
+      <text class="tm" x="130" y="324">TIEMPO →</text>
+    </svg></div>
+    <figcaption><b>FIG. 4</b> Aquí se agrupan las decisiones en dos momentos. El equipo puede pedirlas en la propia PR cuando hagan falta, sin fijar reuniones ni esperar para seguir con el trabajo independiente.</figcaption>
+  </figure>
+</section>
+
+<section aria-labelledby="s-bucle">
+  <h2 id="s-bucle">Dentro de un paquete</h2>
+  <p>La CI comprueba primero los criterios que se pueden automatizar. Un revisor independiente examina el cambio, sus consecuencias y los hallazgos abiertos. Si cambian las reglas, el origen de la evidencia o el alcance, el revisor amplía la revisión y vuelve a establecer una base fiable.</p>
+  <figure>
+    <div class="scroll"><svg class="svg-wide" viewBox="0 0 1000 250" role="img" aria-labelledby="f5t">
+      <title id="f5t">Bucle interno: plan, implementación, CI, revisión base, corrección, revisión del delta y cierre, con la rama de escalado.</title>
+      <defs>
+        <marker id="ah5" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="arrowhead" d="M0,0L10,5L0,10z"/></marker>
+        <marker id="ah5h" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="ah-h" d="M0,0L10,5L0,10z"/></marker>
+      </defs>
+      <rect class="box-a" x="20" y="40" width="120" height="54" rx="8"/><text class="t" x="80" y="72" text-anchor="middle">Plan</text>
+      <rect class="box-a" x="170" y="40" width="130" height="54" rx="8"/><text class="t" x="235" y="72" text-anchor="middle">Implementar</text>
+      <rect class="box-d" x="330" y="40" width="110" height="54" rx="8"/><text class="t" x="385" y="72" text-anchor="middle">CI verde</text>
+      <rect class="box-a" x="470" y="40" width="140" height="54" rx="8"/><text class="t" x="540" y="64" text-anchor="middle">Revisión base</text><text class="ts" x="540" y="82" text-anchor="middle">completa, una vez</text>
+      <rect class="box-a" x="640" y="40" width="140" height="54" rx="8"/><text class="t" x="710" y="64" text-anchor="middle">Revisión delta</text><text class="ts" x="710" y="82" text-anchor="middle">cambio y efectos</text>
+      <rect class="box-l" x="810" y="40" width="170" height="54" rx="8"/><text class="t" x="895" y="64" text-anchor="middle">Propuesta de merge</text><text class="ts" x="895" y="82" text-anchor="middle">si cumple el criterio</text>
+      <path class="edge" d="M140,67 H166" marker-end="url(#ah5)"/><path class="edge" d="M300,67 H326" marker-end="url(#ah5)"/>
+      <path class="edge" d="M440,67 H466" marker-end="url(#ah5)"/><path class="edge" d="M610,67 H636" marker-end="url(#ah5)"/>
+      <path class="edge" d="M780,67 H806" marker-end="url(#ah5)"/>
+      <path class="edge" d="M710,94 V118 H235 V98" marker-end="url(#ah5)"/>
+      <text class="ts" x="472" y="140" text-anchor="middle">Corregir el defecto y volver a verificar el cambio</text>
+      <path class="edge-h" d="M235,94 V170" />
+      <rect class="box-h" x="150" y="170" width="300" height="60" rx="8"/>
+      <text class="th" x="166" y="194">¿Cambia el alcance, riesgo o permiso?</text>
+      <text class="ts" x="166" y="214">Sí → presentar el cambio al responsable</text>
+      <rect class="box-a" x="490" y="170" width="350" height="60" rx="8"/>
+      <text class="t" x="506" y="194">No → opción más conservadora</text>
+      <text class="ts" x="506" y="214">si afecta al resultado, se explica en la PR</text>
+      <path class="edge" d="M450,200 H486" marker-end="url(#ah5)"/>
+    </svg></div>
+    <figcaption><b>FIG. 5</b> Para proponer el merge ordinario, la revisión debe cubrir la versión exacta con CI verde, sin P0 ni P1 abiertos, con los P2 resueltos o aceptados y los P3 registrados. Una ronda sin hallazgos nuevos conserva todos los anteriores que aún estén pendientes.</figcaption>
+  </figure>
+  <div class="principles">
+    <div class="pr a"><h3>D005 · Clasificar el hallazgo</h3><p>El equipo corrige un defecto y el revisor subsana un informe inválido. Si falta evidencia, el equipo registra qué necesita y continúa el trabajo independiente.</p></div>
+    <div class="pr a"><h3>D006 · Acotar la prueba</h3><p>Se reutiliza la evidencia válida y se elige el método más sencillo que pruebe el requisito. Antes de ampliar una herramienta hay que justificar qué falta.</p></div>
+    <div class="pr d"><h3>D007 · Probar el criterio</h3><p>Un control acepta el caso válido y rechaza el defectuoso. Con las mismas entradas se conserva el resultado. Una entrada nueva justifica repetir la prueba.</p></div>
+  </div>
+</section>
+
+<section aria-labelledby="s-cobertura">
+  <h2 id="s-cobertura">Cómo se comprueba la cobertura de revisión</h2>
+  <p>En cada repositorio, las unidades se integran en la rama del paquete <code>pkt/&lt;id&gt;</code>, que es el head de la PR. Los rangos de revisión se definen sobre esa rama. La rama principal <code>main</code> recibe el paquete cuando la persona —o quien tenga la autoridad de merge— acepta la PR. Una unidad puede ser diminuta o enorme e indivisible; la revisión sigue rangos de commits, no tareas sueltas.</p>
+  <div class="principles four">
+    <div class="pr a"><h3>Ejecución</h3><p>Lo que hace un agente en una sesión. Pequeña, porque la limitan el contexto, la cuota y el coste de reintentar.</p></div>
+    <div class="pr"><h3>Rama del paquete</h3><p><code>pkt/&lt;id&gt;</code> acumula las unidades integradas y es el head de la PR.</p></div>
+    <div class="pr d"><h3>Revisión</h3><p>Un rango <span class="mono">base..head</span> de <code>pkt/&lt;id&gt;</code>, elegido por riesgo y tamaño.</p></div>
+    <div class="pr h"><h3>Aceptación</h3><p>La PR se mergea en <code>main</code> por la persona o el titular de la autoridad de merge.</p></div>
+  </div>
+  <figure>
+    <div class="scroll"><svg class="svg-wide" viewBox="0 0 1000 330" role="img" aria-labelledby="f6t">
+      <title id="f6t">Rama del paquete pkt, head de la PR hacia main, con tres tareas y rangos revisados. En el primer caso la cobertura es completa; en el segundo queda un hueco que bloquea el merge.</title>
+      <defs><marker id="ah6" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="arrowhead" d="M0,0L10,5L0,10z"/></marker></defs>
+      <g>
+        <text class="tm" x="20" y="84">CUBIERTO</text><text class="tm" x="20" y="100">pkt/&lt;id&gt;</text>
+        <path class="edge-a" d="M100,56 V42 H360 V56"/><text class="t" x="230" y="34" text-anchor="middle">Revisión base · base..T1</text>
+        <path class="edge-a" d="M364,56 V42 H760 V56"/><text class="t" x="562" y="34" text-anchor="middle">Delta · T1..T3</text>
+        <line class="edge" x1="100" y1="80" x2="850" y2="80" marker-end="url(#ah6)"/>
+        <circle cx="100" cy="80" r="7" class="box"/><text class="ts" x="100" y="106" text-anchor="middle">base</text>
+        <circle cx="240" cy="80" r="6" class="bar-a"/><circle cx="300" cy="80" r="6" class="bar-a"/><circle cx="360" cy="80" r="6" class="bar-a"/>
+        <circle cx="470" cy="80" r="6" class="bar-a"/><circle cx="530" cy="80" r="6" class="bar-a"/>
+        <circle cx="640" cy="80" r="6" class="bar-a"/><circle cx="700" cy="80" r="6" class="bar-a"/><circle cx="760" cy="80" r="6" class="bar-a"/>
+        <text class="ts" x="300" y="106" text-anchor="middle">T1 · identidad</text><text class="ts" x="500" y="106" text-anchor="middle">T2 · auditoría</text><text class="ts" x="700" y="106" text-anchor="middle">T3 · configuración</text>
+        <text class="t" x="900" y="85" text-anchor="middle">PR → main</text>
+        <rect class="bar-a" x="100" y="120" width="660" height="12" rx="3"/>
+        <text class="t" x="100" y="154">Cobertura completa → comprobar CI, hallazgos y permisos de merge</text>
+      </g>
+      <g>
+        <text class="tm" x="20" y="244">CON HUECO</text><text class="tm" x="20" y="260">pkt/&lt;id&gt;</text>
+        <path class="edge-a" d="M100,216 V202 H360 V216"/><text class="t" x="230" y="194" text-anchor="middle">Revisión base · base..T1</text>
+        <path class="edge-a" d="M534,216 V202 H760 V216"/><text class="t" x="647" y="194" text-anchor="middle">Delta · T2..T3</text>
+        <line class="edge" x1="100" y1="240" x2="850" y2="240" marker-end="url(#ah6)"/>
+        <circle cx="100" cy="240" r="7" class="box"/>
+        <circle cx="240" cy="240" r="6" class="bar-a"/><circle cx="300" cy="240" r="6" class="bar-a"/><circle cx="360" cy="240" r="6" class="bar-a"/>
+        <circle cx="470" cy="240" r="6" class="bar-h"/><circle cx="530" cy="240" r="6" class="bar-h"/>
+        <circle cx="640" cy="240" r="6" class="bar-a"/><circle cx="700" cy="240" r="6" class="bar-a"/><circle cx="760" cy="240" r="6" class="bar-a"/>
+        <text class="th" x="447" y="266" text-anchor="middle">T1..T2 sin revisar</text>
+        <text class="t" x="900" y="245" text-anchor="middle">PR → main</text>
+        <rect class="bar-a" x="100" y="280" width="260" height="12" rx="3"/>
+        <rect class="band" x="360" y="280" width="174" height="12" rx="3" style="stroke:var(--human);stroke-width:1.5;stroke-dasharray:4 3"/>
+        <rect class="bar-a" x="534" y="280" width="226" height="12" rx="3"/>
+        <text class="th" x="100" y="314">Hueco en la cobertura → la PR no se puede mergear hasta revisar T1..T2</text>
+      </g>
+    </svg></div>
+    <figcaption><b>FIG. 6</b> La revisión avanza como cursor por la rama del paquete <code>pkt/&lt;id&gt;</code>, que es el head de la PR hacia <code>main</code>. Después se revisan los cambios y los contratos afectados. El merge ordinario exige cubrir la PR completa y resolver los P0 y P1. Cualquier excepción requiere una decisión de riesgo explícita y un control verificable.</figcaption>
+  </figure>
+  <div class="tablewrap"><table>
+    <thead><tr><th>Disparador</th><th>Cuándo se revisa</th></tr></thead>
+    <tbody>
+      <tr><th>R0</th><td>Al final, en la PR; o solo la autoridad de merge al aceptar</td></tr>
+      <tr><th>R1</th><td>Una revisión base por repositorio antes de la PR, más deltas de las correcciones</td></tr>
+      <tr><th>R2</th><td>Puntos de control tras las tareas que sirven de base a otras, más un delta al final</td></tr>
+      <tr><th>Tamaño</th><td>Cuando el rango sin revisar supera un umbral de líneas, porque la calidad de la revisión cae con diffs enormes</td></tr>
+      <tr><th>Tarea indivisible</th><td>El agente hace commits intermedios; en R2 se revisa cada tramo integrado en la rama del paquete</td></tr>
+    </tbody>
+  </table></div>
+  <p class="note" style="font-size:14px;color:var(--muted)">Si el único bloqueo es un P2 y su responsable acepta el riesgo sobre la misma versión, el revisor puede comprobar la decisión y emitir el GO en el informe existente. Git conserva el dictamen anterior. La aceptación del riesgo por sí sola no concede el GO.</p>
+</section>
+
+<section id="casos" aria-labelledby="s-casos">
+  <div class="section-title">
+    <h2 id="s-casos">Qué llegó a funcionar</h2>
+    <span class="kicker">EXP-006 · Dos sesiones</span>
+  </div>
+  <div class="principles two">
+    <div class="pr a"><h3>Caso A · 12 paquetes más en main</h3><p>El equipo pasó de 9 a 21 paquetes integrados. Al probar los componentes juntos descubrió que una operación larga perdía su estado.</p><p>La prueba del arreglo pasó en un entorno simulado. Los cambios seguían pendientes de integración y faltaba comprobar el entorno real.</p></div>
+    <div class="pr d"><h3>Caso B · 14 unidades en local</h3><p>Una interacción fallaba durante una actualización. Antes del arreglo fallaban cuatro de siete casos. Después pasaron los siete.</p><p>La última revisión cubría un cambio acotado con dobles de prueba. Seguían pendientes las pruebas de la versión final en su entorno de destino. El piloto continuaba en NO-GO.</p></div>
+  </div>
+  <p>Al informar del avance, explica qué puede hacer ya la persona, dónde se ha probado y qué queda pendiente. Una prueba local, la integración en <code>main</code> y la autorización para publicar son hitos distintos.</p>
+  <details>
+  <summary>EXP-004 · Qué quedó pendiente en el piloto anterior</summary>
+  <div class="pilot">
+    <div class="pilot-head"><strong>Trabajo en varios repositorios</strong><span>Datos agregados</span></div>
+    <div class="metrics">
+      <div class="metric">
+        <strong>9 respuestas en 30 solicitudes</strong>
+        <div class="meter" aria-hidden="true"><span style="width:30%"></span></div>
+        <p>Forge registró 30 preguntas para personas. Desconocemos cuántas llegaron a ver y cuánto tiempo dedicaron a contestar.</p>
+      </div>
+      <div class="metric">
+        <strong>33 de 35 solicitudes eran mixtas</strong>
+        <div class="meter" aria-hidden="true"><span style="width:94.286%"></span></div>
+        <p>De las 35 solicitudes del orquestador que incluían esperas, 33 contenían además otros hallazgos. El equipo puede conservar la espera y resolver el resto.</p>
+      </div>
+    </div>
+    <p class="footnote">Siete hallazgos produjeron 60 registros de espera, 51 por evidencia y 9 por diseño. Una misma condición puede reaparecer en varios informes. Estos recuentos no miden el tiempo ahorrado.</p>
+    <div class="result"><b>✓ Implementación integrada</b><b>Publicación bloqueada</b><span>0 de 6 casos reales ejecutados</span></div>
+    <p>En este paquete se aceptó expresamente el riesgo de rehacer código dependiente. El control de publicación conserva el P1 abierto hasta verificar los seis casos y completar la revisión independiente R2.</p>
+    <p class="footnote">La excepción cubría solo ese paquete. El resto del trabajo conservó sus propios criterios de aceptación.</p>
+  </div>
+  </details>
+  <details>
+    <summary>Cómo comparar el siguiente paquete</summary>
+    <p>Para tareas de riesgo similar, usa los registros disponibles. Compara cuánto tardó en funcionar el recorrido completo, cuánta atención humana requirió y qué hubo que rehacer al ejecutar las pruebas aplazadas. Distingue las esperas, los defectos posteriores y los datos que faltan.</p>
+  </details>
+</section>
+
+<section aria-labelledby="s-git">
+  <h2 id="s-git">Reglas de trabajo con Git</h2>
+  <p>Cada unidad trabaja aislada; solo la integración serializada en <code>pkt/&lt;id&gt;</code> avanza las revisiones. La PR de esa rama se acepta en <code>main</code> mediante la autoridad de merge asignada.</p>
+  <figure>
+    <div class="scroll"><svg class="svg-wide" viewBox="0 0 1000 210" role="img" aria-labelledby="fgit">
+      <title id="fgit">Tres ramas de unidad se integran en serie en la rama del paquete; su head es la PR, que la autoridad de merge acepta en main.</title>
+      <defs><marker id="ahgit" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="arrowhead" d="M0,0L10,5L0,10z"/></marker></defs>
+      <text class="tm" x="20" y="16">RAMAS DE UNIDAD · UN WORKTREE CADA UNA</text>
+      <rect class="box-a" x="20" y="26" width="200" height="40" rx="6"/><text class="t" x="34" y="51">unit/&lt;id&gt;/u1 · agente A</text>
+      <rect class="box-a" x="20" y="84" width="200" height="40" rx="6"/><text class="t" x="34" y="109">unit/&lt;id&gt;/u2 · agente B</text>
+      <rect class="box-a" x="20" y="142" width="200" height="40" rx="6"/><text class="t" x="34" y="167">unit/&lt;id&gt;/u3 · agente C</text>
+      <path class="edge" d="M220,46 C248,46 244,88 266,88" marker-end="url(#ahgit)"/>
+      <path class="edge" d="M220,104 H266" marker-end="url(#ahgit)"/>
+      <path class="edge" d="M220,162 C248,162 244,120 266,120" marker-end="url(#ahgit)"/>
+      <rect class="box-d" x="270" y="74" width="150" height="60" rx="8"/>
+      <text class="t" x="345" y="99" text-anchor="middle">Integración</text><text class="ts" x="345" y="118" text-anchor="middle">en serie · orquestador</text>
+      <text class="t" x="440" y="78">pkt/&lt;id&gt; · rama del paquete</text>
+      <line class="edge-a" x1="420" y1="104" x2="730" y2="104" marker-end="url(#ahgit)"/>
+      <circle cx="470" cy="104" r="6" class="bar-a"/><circle cx="540" cy="104" r="6" class="bar-a"/><circle cx="610" cy="104" r="6" class="bar-a"/><circle cx="680" cy="104" r="6" class="bar-a"/>
+      <text class="ts" x="440" y="134">solo estos commits cuentan para los rangos</text>
+      <rect class="box-l" x="740" y="82" width="70" height="44" rx="6"/><text class="t" x="775" y="109" text-anchor="middle">PR</text>
+      <path class="edge-h" d="M810,104 H852"/><rect class="diamond" x="856" y="96" width="16" height="16" transform="rotate(45 864 104)"/>
+      <path class="edge-h" d="M876,104 H896" marker-end="url(#ahgit)"/>
+      <rect class="box-h" x="900" y="82" width="80" height="44" rx="6"/><text class="t" x="940" y="109" text-anchor="middle">main</text>
+      <text class="th" x="864" y="150" text-anchor="middle">merge</text><text class="ts" x="864" y="167" text-anchor="middle">autoridad de merge</text>
+    </svg></div>
+    <figcaption><b>FIG. 7</b> Cada unidad trabaja en su rama y su worktree. El orquestador las integra de una en una en la rama del paquete, cuyo head es la PR; quien tenga la autoridad de merge la acepta en <code>main</code>.</figcaption>
+  </figure>
+  <div class="principles two">
+    <div class="pr a"><h3>Ramas y rangos</h3><ul class="git-list"><li>Cada unidad usa su propio worktree y rama <code>unit/&lt;id&gt;/&lt;unit&gt;</code>, creada desde el head de <code>pkt/&lt;id&gt;</code>.</li><li>Solo el orquestador integra a <code>pkt/&lt;id&gt;</code>, en serie. Solo cuentan para revisión los commits ya integrados.</li><li><code>main</code> recibe la PR por merge de la persona o quien tenga autoridad de merge.</li></ul></div>
+    <div class="pr d"><h3>Commits</h3><ul class="git-list"><li>Pequeños y atómicos; cada uno compila y trae sus pruebas.</li><li>Mensaje Conventional Commit que explique por qué.</li><li>Autor: identidad del agente y trailers <code>Agent-Role</code>, <code>Agent-Run</code> y <code>Packet</code>.</li><li>Sin secretos ni binarios generados.</li></ul></div>
+    <div class="pr h"><h3>No permitido para agentes</h3><ul class="git-list"><li>Push o merge a <code>main</code> sin autoridad de merge.</li><li>Force-push o reescritura de <code>pkt/&lt;id&gt;</code>; los rangos revisados dejan de contar.</li><li>Amend o rebase de commits ya integrados; uso de <code>--no-verify</code>.</li><li>Cambiar CI, gobernanza o permisos fuera del alcance acordado; editar <code>.review/</code> salvo como revisor asignado.</li></ul></div>
+    <div class="pr"><h3>Corrección y release</h3><ul class="git-list"><li>Las correcciones siempre son commits nuevos encima; el siguiente delta las cubre.</li><li>Merge a <code>main</code> con merge commit, nunca squash, para conservar autoría y trailers por commit.</li><li>Los tags y releases están permitidos; crear un tag de release o una release es un acto de release y requiere GO. Hoy esa autoridad es de una persona; la política puede delegarla a un agente.</li></ul></div>
+  </div>
+</section>
+
+<section aria-labelledby="s-perfiles">
+  <h2 id="s-perfiles">Tres formas de ponerlo en marcha</h2>
+  <p>El método no depende de una herramienta. Las mismas reglas se aplican de tres maneras; lo que cambia es quién guarda el registro y quién comprueba que se cumplen.</p>
+  <figure>
+    <div class="profiles">
+      <div class="prof">
+        <h3>Solo Git</h3>
+        <div class="stack">
+          <div class="layer h">Persona<small>merge y reviews en el host</small></div>
+          <div class="down">↓</div>
+          <div class="layer a">Agentes sueltos<small>cada uno lanzado a mano</small></div>
+          <div class="down">↓</div>
+          <div class="layer l">Git y PR<small>validadores en CI</small></div>
+        </div>
+        <ul><li>Sin infraestructura nueva.</li><li>El estado se deduce de commits, PR, revisiones y CI.</li><li>Se conservan los campos que exigen los validadores del proyecto.</li></ul>
+      </div>
+      <div class="prof">
+        <h3>Harness orquestador</h3>
+        <div class="stack">
+          <div class="layer h">Persona<small>conversa con un harness</small></div>
+          <div class="down">↓</div>
+          <div class="layer a">Harness coordinador<small>p. ej. un CLI de agente que lanza subagentes</small></div>
+          <div class="down">↓ lanza</div>
+          <div class="layer a">Otros modelos y harnesses<small>en procesos o worktrees separados</small></div>
+          <div class="down">↓</div>
+          <div class="layer l">Git + CI y contexto de la sesión</div>
+        </div>
+        <ul><li>Arranque inmediato y mezcla libre de modelos.</li><li>Las decisiones y pruebas se guardan en Git y CI. La conversación puede perderse al cambiar de sesión.</li><li>Los permisos dependen de instrucciones y del sandbox del harness.</li></ul>
+      </div>
+      <div class="prof">
+        <h3>Plataforma de orquestación</h3>
+        <div class="stack">
+          <div class="layer h">Persona<small>bandeja de decisiones, UI</small></div>
+          <div class="down">↓</div>
+          <div class="layer l">Orquestador con ledger durable<small>roles, unidades de trabajo, decisiones, evidencia</small></div>
+          <div class="down">↓ asigna</div>
+          <div class="layer a">Harnesses intercambiables<small>uno por ejecución, con workspace y permisos acotados</small></div>
+          <div class="down">↓</div>
+          <div class="layer d">Git + CI como entradas deterministas</div>
+        </div>
+        <ul><li>El estado sobrevive a sesiones, cuotas y cambios de modelo.</li><li>La autoridad se comprueba en código: versiones, permisos, leases.</li><li>Cuesta instalarla y mantenerla.</li></ul>
+      </div>
+    </div>
+    <figcaption><b>FIG. 8</b> Tres formas de trabajo con dos posibles registros duraderos, Git con CI o una plataforma. Un mismo paquete solo puede tener un ledger autoritativo; no se combinan dos perfiles sobre él. Las implementaciones concretas pueden variar; el método no depende de una plataforma.</figcaption>
+  </figure>
+  <div class="tablewrap"><table>
+    <thead><tr><th>Aspecto</th><th>Harness orquestador</th><th>Plataforma de orquestación</th></tr></thead>
+    <tbody>
+      <tr><th>Dónde vive el plan</th><td>En la conversación y en ficheros que el harness escribe</td><td>En registros durables: unidades de trabajo, dependencias, asignaciones</td></tr>
+      <tr><th>Quién decide qué se ejecuta</th><td>El modelo coordinador, turno a turno</td><td>Un despachador determinista sobre el DAG y las decisiones registradas</td></tr>
+      <tr><th>Permisos de cada agente</th><td>Instrucciones y sandbox del harness</td><td>Rol, unidad de trabajo, workspace y lease comprobados en cada arranque</td></tr>
+      <tr><th>Decisiones de autoridad</th><td>Decisiones del titular ligadas al commit en Git</td><td>Fichas ligadas al commit exacto</td></tr>
+      <tr><th>Interrupciones y cuotas</th><td>Se retoma desde Git, las decisiones y las pruebas disponibles</td><td>Se reanuda desde el último estado registrado</td></tr>
+      <tr><th>Paralelismo</th><td>Subagentes en procesos o worktrees separados</td><td>Ejecuciones aisladas e integración serializada como operación propia</td></tr>
+      <tr><th>Evidencia</th><td>Informes en Git y resultados de la CI</td><td>Artefactos, informes de revisión y gates con entradas inmutables</td></tr>
+      <tr><th>Cuándo conviene</th><td>Cuando el equipo puede coordinarse con Git y las pruebas disponibles, incluso en varios repositorios</td><td>Cuando se necesita coordinación persistente, permisos por tarea o auditoría centralizada</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<section aria-labelledby="s-antes">
+  <h2 id="s-antes">Qué cambia frente a la era preagéntica</h2>
+  <p>Scrum y el desarrollo ágil resolvieron un problema concreto: coordinar a personas que implementan, con una capacidad limitada y difícil de estimar. Cuando la implementación la hacen agentes, la escasez se desplaza. Muchas mecánicas pierden sentido; los valores de fondo (feedback rápido, entrega incremental y software funcionando como evidencia) se mantienen.</p>
+  <p>Las cuatro fronteras son autoridades definidas por política, no roles humanos fijos. Hoy las ejercen personas; la política puede delegar algunas a agentes a medida que crecen la confianza y la evidencia, hasta un modo casi entre agentes, con la persona aportando la especificación inicial y la aceptación final. Delegar amplía autoridad: se registra, puede revertirse y no cambia las reglas de atribución y evidencia.</p>
+  <div class="tablewrap"><table>
+    <thead><tr><th>Aspecto</th><th>Antes · Scrum / ágil</th><th>Entrega centrada en la autoridad</th></tr></thead>
+    <tbody>
+      <tr><th>Recurso escaso</th><td class="old">Capacidad de desarrollo del equipo</td><td class="new">Atención y autoridad humanas</td></tr>
+      <tr><th>Unidad de plan</th><td class="old">Backlog priorizado e historias</td><td class="new">DAG de paquetes con alcance, riesgo y dependencias</td></tr>
+      <tr><th>Cadencia</th><td class="old">Sprints de duración fija</td><td class="new">Flujo continuo: un paquete arranca cuando es elegible</td></tr>
+      <tr><th>Estimación</th><td class="old">Puntos de historia y velocidad</td><td class="new">Coste por paquete: ejecución, revisión y minutos humanos</td></tr>
+      <tr><th>Estado del trabajo</th><td class="old">Tablero y daily, actualizados por personas</td><td class="new">Derivado del ledger: merges, ejecuciones, decisiones</td></tr>
+      <tr><th>Quién implementa</th><td class="old">Personas del equipo</td><td class="new">Agentes en paralelo, en workspaces aislados</td></tr>
+      <tr><th>Revisión</th><td class="old">Un compañero revisa la PR</td><td class="new">Revisión independiente por otra sesión o modelo; la autoridad de merge decide</td></tr>
+      <tr><th>Papel de la persona</th><td class="old">Hacer, coordinar y decidir</td><td class="new">Hoy ejerce cuatro autoridades; coordinar lo hace el sistema y la política permite delegar</td></tr>
+      <tr><th>Escalado</th><td class="old">Reuniones y bloqueos en la daily</td><td class="new">Se consulta al responsable cuando cambia la intención, el alcance, el riesgo o el permiso</td></tr>
+      <tr><th>Ceremonias</th><td class="old">Planning, daily, review, retro</td><td class="new">Se reutilizan las PR y las decisiones vigentes sin exigir reuniones ni fichas aparte</td></tr>
+      <tr><th>Definición de hecho</th><td class="old">Checklist acordada por el equipo</td><td class="new">Criterios de cierre comprobables más el merge de la autoridad asignada</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<footer>
+  <p>Si los agentes se ejecutan con el mismo usuario del sistema y las mismas credenciales que la persona, el registro por sí solo no prueba la autoría. Para auditorías externas hacen falta cuentas separadas o decisiones firmadas.</p>
+  <p>D005, D006, D007 y D008 se adoptaron para el piloto. Cada proyecto conserva sus propias autorizaciones. EXP-004 documenta el piloto anterior. EXP-005 y EXP-006 estudian las mismas dos sesiones de Claude Code.</p>
+  <a href="#inicio">Volver al inicio ↑</a>
+</footer>
+</main>
+
+<script>
+(function(){
+  var N={
+    "#1":{x:340,y:60,l:"Modelo de datos",r:"R1"},
+    "#2":{x:340,y:220,l:"Guía de API",r:"R0"},
+    "#3":{x:500,y:20,l:"Identidad y roles",r:"R2"},
+    "#4":{x:500,y:120,l:"Catálogo",r:"R1"},
+    "#5":{x:500,y:220,l:"SDK cliente",r:"R1"},
+    "#6":{x:660,y:60,l:"Cobros",r:"R2"},
+    "#7":{x:660,y:220,l:"Panel web",r:"R1"},
+    "#8":{x:820,y:140,l:"Release",r:"GO"}
+  };
+  var E=[["#1","#3"],["#1","#4"],["#2","#5"],["#3","#6"],["#4","#6"],["#5","#7"],["#6","#8"],["#7","#8"]];
+  var labels={ready:"Elegible",running:"En curso",blocked:"Dependencia",waiting:"Decisión",proof:"Falta evidencia",done:"Integrado"};
+  var NS="http://www.w3.org/2000/svg";
+  var narrow=window.matchMedia("(max-width: 760px)");
+  var compact={
+    "#1":{x:61,y:5,l:"Datos"}, "#2":{x:226,y:5,l:"Guía API"},
+    "#3":{x:6,y:117,l:"Identidad"}, "#4":{x:116,y:117}, "#5":{x:226,y:117},
+    "#6":{x:61,y:229}, "#7":{x:226,y:229}, "#8":{x:144,y:341}
+  };
+  function el(t,a,txt){var e=document.createElementNS(NS,t);for(var k in a)e.setAttribute(k,a[k]);if(txt!=null)e.textContent=txt;return e}
+  function draw(g,marker,states){
+    var interactive=g.id==="dag-live", vertical=interactive && narrow.matches;
+    var nodes=vertical?compact:N, W=vertical?100:130, H=66;
+    if(interactive)g.ownerSVGElement.setAttribute("viewBox",vertical?"0 0 332 413":"300 0 700 300");
+    g.replaceChildren();
+    E.forEach(function(p){
+      var a=nodes[p[0]],b=nodes[p[1]],path;
+      if(vertical){
+        var ax=a.x+W/2,bx=b.x+W/2,my=(a.y+H+b.y)/2;
+        path="M"+ax+","+(a.y+H)+" C"+ax+","+my+" "+bx+","+my+" "+bx+","+(b.y-4);
+      }else{
+        var ay=a.y+H/2,by=b.y+H/2,mx=(a.x+W+b.x-4)/2;
+        path="M"+(a.x+W)+","+ay+" C"+mx+","+ay+" "+mx+","+by+" "+(b.x-4)+","+by;
+      }
+      g.appendChild(el("path",{d:path,"class":"edge","marker-end":"url(#"+marker+")"}));
+    });
+    Object.keys(nodes).forEach(function(id){
+      var n=nodes[id],st=states[id],left=n.x+(vertical?7:10);
+      var grp=el("g",{"class":"node st-"+st});
+      grp.appendChild(el("rect",{x:n.x,y:n.y,width:W,height:H,rx:7}));
+      grp.appendChild(el("text",{x:left,y:n.y+20,"class":"nid"},id));
+      grp.appendChild(el("text",{x:n.x+W-8,y:n.y+20,"class":"nrisk","text-anchor":"end"},N[id].r));
+      grp.appendChild(el("text",{x:left,y:n.y+39,"class":"nlabel"},n.l||N[id].l));
+      grp.appendChild(el("text",{x:left,y:n.y+56,"class":"nstate"},labels[st]));
+      g.appendChild(grp);
+    });
+  }
+  var staticStates={"#1":"ready","#2":"ready","#3":"waiting","#4":"blocked","#5":"blocked","#6":"waiting","#7":"blocked","#8":"blocked"};
+  draw(document.getElementById("dag-static"),"ah2",staticStates);
+
+  // Each snapshot describes the situation before the decisions in its inbox.
+  // Selecting a step only changes the illustration.
+  var S=[
+    {t:"El equipo anticipa las decisiones de alcance",d:"Los agentes empiezan #1 y #2. El responsable del alcance puede revisar los paquetes críticos #3 y #6 en la misma sesión mientras se cubren sus dependencias.",
+     s:{"#1":"running","#2":"running","#3":"waiting","#4":"blocked","#5":"blocked","#6":"waiting","#7":"blocked","#8":"blocked"},
+     inbox:[["#3","Alcance R2","Identidad y roles. Delimitar los datos que puede consultar el servicio."],["#6","Alcance R2","Cobros. Delimitar las pruebas permitidas en el laboratorio."]]},
+    {t:"Dos cambios listos para integrar",d:"El alcance de #3 y #6 ya está aprobado. Los paquetes #1 y #2 han superado los controles aplicables. El responsable de integración decide sobre cada versión.",
+     s:{"#1":"waiting","#2":"waiting","#3":"blocked","#4":"blocked","#5":"blocked","#6":"blocked","#7":"blocked","#8":"blocked"},
+     inbox:[["#1","Merge","Modelo de datos. CI verde y revisión cerrada."],["#2","Merge","Guía de API. Documentación verificada."]],
+     done:[["#3","Alcance aprobado"],["#6","Alcance aprobado"]]},
+    {t:"Tres agentes trabajan en paralelo",d:"Tras integrar #1 y #2, el orquestador activa #3, #4 y #5 en espacios aislados. Un fallo de validación en #3 vuelve al equipo con una prueba de regresión.",
+     s:{"#1":"done","#2":"done","#3":"running","#4":"running","#5":"running","#6":"blocked","#7":"blocked","#8":"blocked"},
+     inbox:[],done:[["#1","Integrado"],["#2","Integrado"]]},
+    {t:"La evidencia pendiente sigue con el equipo",d:"Una revisión independiente confirma la corrección de #3. Falta una respuesta del proveedor. El orquestador busca una grabación válida. #4 y #5 siguen avanzando aunque el informe repita esa espera.",
+     s:{"#1":"done","#2":"done","#3":"proof","#4":"running","#5":"running","#6":"blocked","#7":"blocked","#8":"blocked"},
+     inbox:[]},
+    {t:"Una nueva necesidad de acceso",d:"El equipo ha agotado las fuentes disponibles. Para obtener la prueba de #3, necesita ampliar la lectura autorizada. Solo esa operación se detiene. #4 y #5 están listos para integrar.",
+     s:{"#1":"done","#2":"done","#3":"waiting","#4":"waiting","#5":"waiting","#6":"blocked","#7":"blocked","#8":"blocked"},
+     inbox:[["#3","Decide Seguridad","Se recomienda una lectura limitada del entorno de pruebas. Si se rechaza, #3 sigue esperando y #6 permanece bloqueado."],["#4","Merge","Catálogo. Revisión cerrada."],["#5","Merge","SDK cliente. Revisión cerrada."]]},
+    {t:"El orquestador aprovecha lo ya decidido",d:"El titular aprobó la lectura exacta. El operador comprueba sus límites y obtiene la prueba. Un revisor independiente verifica #3. Tras integrar #4 y #5, el equipo empieza #7.",
+     s:{"#1":"done","#2":"done","#3":"waiting","#4":"done","#5":"done","#6":"blocked","#7":"running","#8":"blocked"},
+     inbox:[["#3","Merge","Identidad y roles. La prueba quedó verificada. Aceptar esta versión desbloquea #6."]],
+     done:[["#3","Lectura autorizada"],["#4","Integrado"],["#5","Integrado"]]},
+    {t:"El permiso de cobros tiene sus propios límites",d:"Con #3 integrado, el equipo empieza #6. El alcance R2 ya está aprobado. Para probar un cobro sintético hace falta un permiso de escritura. El equipo comprueba si existe una autorización vigente y en este caso falta.",
+     s:{"#1":"done","#2":"done","#3":"done","#4":"done","#5":"done","#6":"waiting","#7":"running","#8":"blocked"},
+     inbox:[["#6","Escritura de prueba","Se recomienda una única prueba en el laboratorio. Sin permiso, la integración de #6 sigue bloqueada."]]},
+    {t:"La publicación tiene su propia decisión",d:"El operador recibió el permiso y ejecutó la prueba de #6 dentro de los límites. Tras revisar los resultados e integrar #6 y #7, los controles de publicación están en verde. El responsable de la release decide si se publica.",
+     s:{"#1":"done","#2":"done","#3":"done","#4":"done","#5":"done","#6":"done","#7":"done","#8":"waiting"},
+     inbox:[["#8","GO de release","Revisar la versión candidata, la evidencia y el plan de reversión."]],done:[["#6","Escritura verificada e integración aceptada"],["#7","Integrado"]]}
+  ];
+  var live=document.getElementById("dag-live");
+  var inbox=document.getElementById("inbox"), history=document.getElementById("recorded");
+  var buttons=document.querySelectorAll(".stepper button");
+  var f3t=document.getElementById("f3t");
+  function cards(container,items,closed){
+    container.replaceChildren();
+    items.forEach(function(c){
+      var card=document.createElement("div"),title=document.createElement("b");
+      card.className=closed?"card done":"card";
+      title.textContent=c[0]+" · "+c[1];
+      card.appendChild(title);
+      if(c[2]){var text=document.createElement("span");text.textContent=c[2];card.appendChild(text)}
+      container.appendChild(card);
+    });
+  }
+  var currentStep=0;
+  narrow.addEventListener("change",function(){draw(live,"ah3",S[currentStep].s)});
+  function show(i){
+    currentStep=i;
+    var step=S[i], count=step.inbox.length;
+    draw(live,"ah3",step.s);
+    f3t.textContent=Object.keys(N).map(function(id){return id+" "+N[id].l+", "+labels[step.s[id]]}).join(". ");
+    document.getElementById("cap-t").textContent=step.t;
+    document.getElementById("cap-d").textContent=step.d;
+    cards(inbox,step.inbox,false);
+    cards(history,step.done||[],true);
+    history.parentElement.hidden=!step.done;
+    document.getElementById("inbox-n").textContent=count===0?"Sin pendientes":count===1?"1 pendiente":count+" pendientes";
+    buttons.forEach(function(b){b.setAttribute("aria-pressed",String(+b.dataset.s===i))});
+  }
+  buttons.forEach(function(b){b.addEventListener("click",function(){show(+b.dataset.s)})});
+  show(0);
+  var choices=document.querySelectorAll(".choices button");
+  choices.forEach(function(button){
+    button.addEventListener("click",function(){
+      choices.forEach(function(choice){
+        choice.setAttribute("aria-pressed",String(choice===button));
+        document.getElementById(choice.getAttribute("aria-controls")).hidden=choice!==button;
+      });
+    });
+  });
+})();
+</script>
+</body>
+</html>
