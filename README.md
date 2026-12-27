@@ -9,8 +9,7 @@ Give your agent the [instructions for each role](AGENTS.md) and a concrete
 goal. For example, “Coordinate this change so the CSV export includes
 every row matching the active filter.”
 
-**[Guía visual en español · decisiones, revisión y DAG interactivo](figures/authority-centred-delivery.html)**.
-Download the HTML file and open it in a browser. It works offline.
+**[Interactive visual guide](docs/index.html)** · English / Español
 
 ## Start here
 
